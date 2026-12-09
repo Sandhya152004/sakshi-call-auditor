@@ -1,3 +1,4 @@
+import wave
 from pathlib import Path
 
 import pandas as pd
@@ -44,3 +45,39 @@ def test_manifest_hash_is_order_independent():
     c = a.copy()
     c.loc[0, "text"] = "changed"
     assert manifest_hash(a) != manifest_hash(c)
+
+
+def _write_wav(path: Path, n_frames: int, rate: int = 16000) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        # Each frame stores its own index, so cut boundaries can be checked exactly.
+        w.writeframes(b"".join(i.to_bytes(2, "little") for i in range(n_frames)))
+
+
+def test_manifest_from_kaldi_with_segments(tmp_path: Path):
+    kaldi, audio, cuts = tmp_path / "kaldi", tmp_path / "audio", tmp_path / "cuts"
+    _write_wav(audio / "rec1.wav", n_frames=300, rate=100)  # 3 seconds at 100 Hz
+    kaldi.mkdir()
+    (kaldi / "wav.scp").write_text("rec1 rec1.wav\nrec2 rec2.wav\n", "utf-8")
+    (kaldi / "segments").write_text(
+        "u1 rec1 0.0 1.0\nu2 rec1 1.5 2.5\nu3 rec2 0.0 1.0\nu4 rec1 2.0 3.0\n", "utf-8"
+    )
+    (kaldi / "text").write_text("u1 আপনার loan\nu2 pay today\nu3 no audio\n", "utf-8")
+
+    df = manifest_from_kaldi(kaldi, audio_root=audio, segments_dir=cuts)
+
+    assert list(df["id"]) == ["u1", "u2"]  # u3: recording missing; u4: no transcript
+    assert df.loc[1, "audio_path"] == str(cuts / "u2.wav")
+    with wave.open(str(cuts / "u2.wav"), "rb") as w:
+        assert (w.getframerate(), w.getnframes()) == (100, 100)
+        assert int.from_bytes(w.readframes(1), "little") == 150
+
+
+def test_manifest_from_kaldi_segments_need_output_dir(tmp_path: Path):
+    for name in ("text", "wav.scp", "segments"):
+        (tmp_path / name).write_text("", "utf-8")
+    with pytest.raises(ValueError, match="segments_dir"):
+        manifest_from_kaldi(tmp_path)
