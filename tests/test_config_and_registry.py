@@ -35,3 +35,19 @@ def test_kb_sources_have_required_fields():
     assert len(ids) == len(set(ids))
     for s in sources:
         assert {"id", "title", "url", "applies_to", "status"} <= set(s)
+
+
+def test_whisper_generate_kwargs_default_is_greedy_auto_language():
+    from sakshi.asr.hf_whisper import generate_kwargs
+
+    assert generate_kwargs() == {"task": "transcribe"}
+
+
+def test_whisper_generate_kwargs_with_loop_guard():
+    from sakshi.asr.hf_whisper import FALLBACK_TEMPERATURES, generate_kwargs
+
+    kw = generate_kwargs(language="bn", compression_ratio_threshold=4.0)
+    assert kw["language"] == "bn"
+    assert kw["compression_ratio_threshold"] == 4.0
+    assert kw["temperature"] == FALLBACK_TEMPERATURES
+    assert kw["temperature"][0] == 0.0  # greedy first, sampling only on fallback

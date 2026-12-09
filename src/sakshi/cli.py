@@ -24,6 +24,14 @@ def baseline_wer_main(argv: list[str] | None = None) -> None:
     p.add_argument("--backend", default=settings.asr_backend, choices=available_backends())
     p.add_argument("--model", default=settings.asr_model, help="Model id for the backend")
     p.add_argument("--language", default=None, help="Force a language code; default: detect")
+    p.add_argument(
+        "--compression-ratio-threshold",
+        type=float,
+        default=None,
+        help="whisper-hf: re-decode outputs that compress above this (repetition loops) at "
+        "higher temperatures; default off. Use about 4.0 for Bengali, not Whisper's usual 1.35",
+    )
+    p.add_argument("--seed", type=int, default=0, help="Seed for sampled (fallback) decoding")
     p.add_argument("--limit", type=int, default=None, help="Score only the first N utterances")
     p.add_argument("--out-dir", type=Path, default=settings.results_dir / "asr_baselines")
     args = p.parse_args(argv)
@@ -33,7 +41,13 @@ def baseline_wer_main(argv: list[str] | None = None) -> None:
         df = df.head(args.limit)
     data_version = manifest_hash(df)
 
-    kwargs = {"language": args.language} if args.backend == "whisper-hf" else {}
+    kwargs = {}
+    if args.backend == "whisper-hf":
+        kwargs = {
+            "language": args.language,
+            "compression_ratio_threshold": args.compression_ratio_threshold,
+            "seed": args.seed,
+        }
     asr = get_asr(args.backend, model_id=args.model, **kwargs)
 
     rows = []
@@ -62,6 +76,9 @@ def baseline_wer_main(argv: list[str] | None = None) -> None:
     summary = {
         "model": args.model,
         "backend": args.backend,
+        # Decoding settings, so runs of the same model can be told apart.
+        "language": args.language or "auto",
+        "decoding": kwargs,
         "manifest": str(args.manifest),
         "data_version": data_version,
         "n_utterances": len(results),
