@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Secrets: never commit keys
+.env
+
+# Data, models and results stay out of git (too large, and call audio is personal data)
+data/raw/
+data/processed/
+data/manifests/
+data/calls/
+results/
+kb/raw/
+models/
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+
+# Experiment tracking
+mlruns/
+mlartifacts/
+wandb/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,42 @@
+# Rule sources for the knowledge base. The documents themselves are NOT committed:
+# `uv run python -m sakshi.kb.download` fetches them into kb/raw/ (git-ignored).
+#
+# For every source keep: an id, the official URL on rbi.org.in, the date, who it applies to,
+# and when it takes effect. Verify each entry against the official text before relying on it.
+# Sakshi's reports are based on these documents but are not official RBI documents.
+
+sources:
+  - id: rbi-2022-recovery-agents-press-release
+    title: "Outsourcing of Financial Services - Responsibilities of regulated entities employing Recovery Agents (press release 2022-2023/707)"
+    url: "https://website.rbi.org.in/web/rbi/-/press-releases/outsourcing-of-financial-services-responsibilities-of-regulated-entities-employing-recovery-agents-54205"
+    issued: "2022-08-12"
+    effective: "2022-08-12"
+    applies_to: [commercial banks, cooperative banks, NBFCs, ARCs]
+    status: verified-link
+    notes: "Bars intimidation, harassment and recovery calls before 8 am or after 7 pm. Add the full circular link from this page."
+
+  - id: rbi-2026-unified-recovery-directions
+    title: "Unified directions on recovery of loans (calling hours, call recording, grievance officer)"
+    url: "TODO: add the official rbi.org.in link"
+    issued: "TODO"
+    effective: "2027-01-01"
+    applies_to: [banks, NBFCs, housing finance companies]
+    status: todo
+    notes: "Reported in the press to take effect on 1 January 2027. Download the official text before use."
+
+  - id: rbi-fair-practices-code
+    title: "Fair Practices Code for lenders (master circular / directions)"
+    url: "TODO: add the official rbi.org.in link"
+    issued: "TODO"
+    effective: "TODO"
+    applies_to: [TODO]
+    status: todo
+
+  - id: rbi-integrated-ombudsman-scheme
+    title: "Reserve Bank - Integrated Ombudsman Scheme"
+    url: "TODO: add the official rbi.org.in link"
+    issued: "TODO"
+    effective: "TODO"
+    applies_to: [regulated entities]
+    status: todo
+    notes: "Used for the complaint-draft feature in v2."

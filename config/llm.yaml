@@ -1,0 +1,23 @@
+# LLM gateway profiles. Code asks for a *role* ("judge", "cheap"); the active profile decides
+# which provider and model answers. Switch with SAKSHI_LLM_PROFILE=dev|compare|final.
+#
+# Model names change often: copy exact ids from each provider's console before use.
+# Providers and keys (in .env): Ollama (local, no key), GROQ_API_KEY, GEMINI_API_KEY,
+# ANTHROPIC_API_KEY. Gemini's free tier may use your data to improve Google's products:
+# send it only redacted or role-play data.
+
+profiles:
+  dev:            # free: local first, Groq if Ollama is not running
+    judge: ["ollama/qwen3:8b", "groq/openai/gpt-oss-120b"]
+    cheap: ["ollama/qwen3:8b", "groq/llama-3.1-8b-instant"]
+  compare:        # free tiers, for the model comparison table
+    judge: ["gemini/gemini-flash-latest", "groq/openai/gpt-oss-120b"]
+    cheap: ["groq/llama-3.1-8b-instant"]
+  final:          # Claude credits: final evaluation and public demo only
+    judge: ["anthropic/claude-sonnet-5-5"]
+    cheap: ["anthropic/claude-haiku-5-5"]
+
+defaults:
+  temperature: 0.0
+  max_retries: 3
+  timeout_s: 60
