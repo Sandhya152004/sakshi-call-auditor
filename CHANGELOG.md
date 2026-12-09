@@ -27,4 +27,10 @@ All notable changes are recorded here. Versions follow the roadmap (v0, v1, ...)
 - Whisper large-v3-turbo (whisper-hf, language auto-detect) on the first 100 MUCS
   Bengali-English test utterances, data version `0d029a6f8536`: corpus WER 1.578, CER 1.133,
   English share 0.254 (Colab T4, 2026-12-09). Error rates above 1 point to heavy insertions;
-  under investigation.
+  under investigation. Diagnosis: wrong language detection (53/100 in Gujarati script).
+- Same with `--language bn`: WER 1.506, CER 0.954; script fixed, 12 clips loop (WER 0.960
+  without them); English words come out in Bengali script.
+
+### Changed
+- `whisper-hf` backend: optional loop guard (`--compression-ratio-threshold`, temperature
+  fallback, fixed `--seed`); off by default. Summary JSON records `language` and `decoding`.

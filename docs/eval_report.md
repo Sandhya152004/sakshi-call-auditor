@@ -20,6 +20,7 @@ the Kaldi `segments` file).
 | Date | Model | Dataset | Data version | Utterances | WER | CER | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | openai/whisper-large-v3-turbo | mucs_bn_test (first 100) | `0d029a6f8536` | 100 (998 words) | 1.578 | 1.133 | Colab T4, whisper-hf, language auto-detect, English share 0.254. WER > 1: hypotheses much longer than references (suspected repetition loops or wrong language/script); under investigation |
+| 2026-12-09 | openai/whisper-large-v3-turbo | mucs_bn_test (first 100) | `0d029a6f8536` | 100 (998 words) | 1.506 | 0.954 | Colab T4, whisper-hf, `--language bn`, greedy. 99/100 in Bengali script; 12 clips loop (WER 0.960 without them) |
 
 ## Violation detection (v0, 30 calls)
 
@@ -36,8 +37,20 @@ the Kaldi `segments` file).
     script (e.g. "লেখার রং কালোতে" → "લેખા રોં કાલો તે"), so WER is about 1 on most clips.
   - **Repetition loops:** 3 clips (ids ending 0027, 0052, 0053) produce 6-49x the reference
     length ("sy'n sy'n ...", "1-2-1-2 ..."). Without them corpus WER is 1.047.
-  - Next: rerun with `--language bn` (notebook cell 5b); if loops remain, add decoding guards
-    (repetition limit, max new tokens) as a separate, logged change.
+  - Rerun with `--language bn` (2026-12-09, WER 1.506, CER 0.954): script fixed (99/100 in
+    Bengali), but loops rose to 12 clips (e.g. "ক্র ক্র ক্র ...", "করুন করুন করুন ...").
+    Without them WER is 0.960.
+  - English words: references have 253 Latin-script words; forced-Bengali output has 7. Whisper
+    writes English words in Bengali script ("slides" → "সলাইট"), and WER counts them wrong.
+    A transliteration-aware metric is needed before comparing models fairly (v1).
+  - Loop guard (notebook cell 5c): `--compression-ratio-threshold 4.0`, chosen by tokenizing
+    both runs' outputs with the Whisper tokenizer. Correct Bengali references compress at
+    most 2.66x, and every forced-Bengali output above 3.0x is a loop (min 6.4x). Whisper's
+    usual 1.35 would re-decode nearly every Bengali clip. Caveat: chosen by looking at
+    test-set outputs; confirm on a train/dev split before reporting a final number.
+- MUCS segment boundaries are whole seconds, so many clips contain words of the neighbouring
+  utterance (extra words at the start or end). This affects every model equally but sets a floor
+  under WER on this test set.
 - MUCS references write English words in Latin script; a model that writes them in Bengali
   script is counted wrong by WER even when the word is right.
 - The first 100 MUCS utterances come from a single recording, so `--limit 100` numbers are not
