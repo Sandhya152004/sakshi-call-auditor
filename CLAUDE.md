@@ -1,65 +1,64 @@
-# CLAUDE.md: rules for working on Sakshi
+# CLAUDE.md — Sakshi, The Call Auditor
 
-Sakshi — The Call Auditor: audits Bengali/Hindi-English code-mixed loan-recovery calls
-for RBI fair-practice compliance. Pipeline: audio → VAD → diarization → ASR → PII redaction
-→ tone + rule checks + RAG over RBI rules → evidence report. It is built in versions
-v0 (MVP) → v1 → v2 → v3; see docs/architecture.md. Owner: Sandhya Gupta, a student
-building a resume project. She is learning, so explain what you do in plain words.
+## Goal
+Audit Bengali-English and Hindi-English code-mixed loan-recovery calls for RBI compliance:
+audio → ASR → transcript → deterministic rules + tone + LLM/RAG over RBI rules → evidence report
+(timestamp, exact words, rule id, source link). Final-year AI/ML resume project; free tools only.
 
-## Sources of truth (read before planning, follow them; don't redesign)
-- docs/architecture.md: components, versions, tech choices
-- docs/adr/: decisions already made. To change one, propose a new ADR and ask first.
-- docs/data_card.md, docs/label_guide.md, docs/eval_report.md, CHANGELOG.md
-- pyproject.toml: dependencies and tools. Add a dependency only after asking.
+> Sakshi flags *possible* issues based on RBI guidelines. It is not an official RBI document and
+> not legal advice. Keep this disclaimer on every report, UI and README.
 
-## How to work (every task)
-1. **Plan first.** Read the relevant files and state a short plan: which files change,
-   why, and how you'll test it. Wait for "go" before editing.
-2. **Small steps.** One logical change at a time. After each step, show a short
-   summary of the diff (`git diff --stat` plus the key lines) and explain it simply.
-3. **Branch, never main.** Work on a branch named `feat/...`, `fix/...`, `docs/...`
-   or `data/...`. Never commit or push directly to `main`.
-4. **Check before commit.** Run `uv run ruff check .`, `uv run ruff format --check .`
-   and `uv run pytest`. All must pass. Never skip, delete or weaken a test to make it pass.
-5. **Commit only after Sandhya approves.** Use clear messages in the imperative mood.
-6. **Push only the branch, only when asked,** then open a pull request with
-   `gh pr create`. Sandhya reviews and merges on GitHub. Never merge it yourself.
-7. **Update docs in the same PR:** CHANGELOG.md, plus eval_report.md, data_card.md
-   or an ADR when results, data or decisions change.
+## Versions
+- **v0** short MVP: off-the-shelf ASR baselines, time rules, basic RAG, 30 labelled calls, Gradio.
+- **v1** fine-tuned ASR, diarization, PII redaction, tone, LangGraph agent, 150-call eval set.
+- **v2** real users: rights chat, complaint drafts, QA dashboard. **v3** real-time alerts.
 
-## Honesty rules (no hallucination)
-- Never invent dataset links, model IDs, paper results, RBI rules or API behaviour.
-  Check them (open the page, `uv pip show`, run the code). Otherwise write
-  "UNVERIFIED" and tell Sandhya.
-- Every number in docs must come from a file in results/, with its data version
-  (the manifest hash). No made-up or "expected" metrics.
-- Every RBI rule must cite its source URL and section (kb/sources.yaml).
-- If unsure, ask. Say "I don't know" rather than guess.
-- When a command fails, show the real error. Don't claim it worked.
+Design: docs/architecture.md and docs/adr/. Do not change the architecture without asking;
+record each significant decision as a new ADR.
+
+## Layout
+```
+src/sakshi/asr/      ASR interface (base.py), registry.py, one wrapper per backend
+src/sakshi/rules/    shared models (Violation, CallMetadata) and deterministic rules
+src/sakshi/eval/     WER/CER for code-mixed text, English-share indicator
+src/sakshi/llm/      provider-independent gateway (profiles in config/llm.yaml)
+src/sakshi/kb/       RBI rule sources (kb/sources.yaml) and downloader
+src/sakshi/data.py   manifests (id,audio_path,text) and manifest_hash (data version)
+src/sakshi/cli.py    sakshi-baseline-wer
+scripts/             make_manifest.py and other one-off tools
+notebooks/           Colab/Kaggle notebooks for GPU runs
+app/                 v0 Gradio demo
+docs/                architecture, ADRs, data card, label guide, eval report
+data/ results/ kb/raw/ models/   git-ignored
+```
 
 ## Commands (Windows cmd, uv)
-- Setup: `uv sync --group dev`; with ASR: `uv sync --group dev --extra asr`
-- Test: `uv run pytest`; lint: `uv run ruff check .`; format: `uv run ruff format .`
-- ASR baseline: `uv run sakshi-baseline-wer --manifest <file> --limit 100`
-- Manifest: `uv run python scripts/make_manifest.py --help`
-- Demo: `uv run python app/gradio_app.py`
+```
+uv sync --group dev                 # core + test tools
+uv sync --group dev --extra asr     # + torch/transformers (large)
+uv run pytest                       # whole suite must pass
+uv run ruff check .                 # lint
+uv run ruff format .                # format
+uv run pre-commit install           # hooks on every commit
+uv run python scripts/make_manifest.py kaldi <folder> data\manifests\<name>.csv
+uv run sakshi-baseline-wer --manifest data\manifests\<name>.csv --limit 100
+```
+No local GPU: heavy model runs go to Colab/Kaggle via notebooks/. Ask before installing anything
+outside uv, and before any download over 1 GB.
 
-## Code rules
-- Python 3.11, ruff (line length 100), type hints, docstrings on public functions.
-- Every new module gets tests in tests/. Use fakes; no network or GPU in tests.
-- Code must run on Windows and Linux (CI runs both): use pathlib, not hard-coded "/".
-- Settings come from src/sakshi/config.py (SAKSHI_* env vars), not hard-coded values.
-- LLM calls only go through src/sakshi/llm/gateway.py (LiteLLM profiles in config/llm.yaml).
+## Coding rules
+- Python 3.11, ruff line-length 100 (rules E, F, I, B, UP, SIM); type hints, small modules.
+- Every new module gets tests in tests/; CI runs on Linux and Windows.
+- Heavy imports (torch, transformers, litellm) go inside functions so the core stays light.
+- Deterministic checks before LLM checks; every flag carries evidence.
+- Every metric names its model, prompt version and data version (manifest hash).
+- eval_report.md: add rows, never overwrite. Record changes in CHANGELOG.md.
 
-## Data, privacy and money
-- Never commit data/, results/, models/, kb/raw/, audio files or .env.
-  Don't read or print .env.
-- Free cloud LLMs (Gemini/Groq free tiers) only ever get PII-redacted text.
-- Paid Claude API credits ($25) are saved for the final stage. Don't use them without asking.
-- Ask before any download over 1 GB or any install outside uv.
-- No GPU here: heavy model runs go into notebooks/ for Colab or Kaggle.
-- Reports always carry this disclaimer: "Not an official RBI tool. Not legal advice."
+## Data and privacy
+- Never commit data, audio, transcripts of calls, model weights, RBI PDFs, results or .env.
+- Only PII-redacted text may be sent to any free cloud LLM (Groq, Gemini, etc.).
+- Datasets keep their own licences (docs/data_card.md); MUCS 2021 is CC BY-SA 4.0.
 
-## Git identity
-Sandhya Gupta <sandhyaprativa15@gmail.com>. Commits co-written with Claude may add a
-`Co-Authored-By` line.
+## Git
+- Author email: sandhyaprativa15@gmail.com. Small logical commits; run pytest before each.
+- Branch: main; remote: origin (GitHub, Sandhya152004/sakshi-call-auditor).

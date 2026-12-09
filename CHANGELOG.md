@@ -15,3 +15,10 @@ All notable changes are recorded here. Versions follow the roadmap (v0, v1, ...)
 - Rule-source list (kb/sources.yaml) and a downloader.
 - v0 Gradio demo (transcript + calling-hours check).
 - Docs: architecture, decision records, data card, label guide, eval report template.
+- CLAUDE.md with project rules and commands.
+- Kaldi `segments` support in manifests (utterances cut from long recordings, stdlib only).
+- Corpus English share (`english_share_ref`) in the baseline WER summary.
+- Frozen MUCS 2021 Bengali-English test manifest: 4,275 utterances, 7.0 h, English share 0.330,
+  data version `10cc5154366a` (first 100: `0d029a6f8536`).
+- Colab notebook `notebooks/01_asr_baseline_colab.ipynb` for the Whisper large-v3-turbo baseline
+  (WER/CER pending the GPU run).

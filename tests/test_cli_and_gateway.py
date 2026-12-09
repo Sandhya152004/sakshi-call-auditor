@@ -40,6 +40,7 @@ def test_baseline_wer_end_to_end(tmp_path, monkeypatch):
     summary = json.loads(next(out.glob("*.json")).read_text(encoding="utf-8"))
     assert summary["n_utterances"] == 2
     assert summary["corpus_wer"] == pytest.approx(1 / 6, abs=1e-4)
+    assert summary["english_share_ref"] == pytest.approx(5 / 6, abs=1e-3)
     per_utt = pd.read_csv(out / summary["per_utterance_file"])
     assert list(per_utt["id"]) == ["a", "b"]
 

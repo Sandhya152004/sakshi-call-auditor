@@ -68,6 +68,8 @@ def baseline_wer_main(argv: list[str] | None = None) -> None:
         "n_ref_words": corpus.n_ref_words,
         "corpus_wer": round(corpus.wer, 4),
         "corpus_cer": round(corpus.cer, 4),
+        # Word-weighted share of Latin-script words over all references (code-mixing level).
+        "english_share_ref": round(english_share(" ".join(results["reference"])), 3),
         "created_utc": stamp,
         "per_utterance_file": per_utt.name,
     }

@@ -1,7 +1,10 @@
 """Convert a downloaded dataset folder into a manifest CSV (id, audio_path, text).
 
 Examples:
-    uv run python scripts/make_manifest.py kaldi data/raw/mucs/bn/test data/manifests/mucs_bn.csv
+    # MUCS 2021 Bengali-English test (Kaldi folder with a segments file):
+    uv run python scripts/make_manifest.py kaldi data/raw/mucs_bn/test/transcripts
+        data/manifests/mucs_bn_test.csv --audio-root data/raw/mucs_bn/test
+        --segments-dir data/processed/mucs_bn_test
     uv run python scripts/make_manifest.py pairs data/raw/my_calls data/manifests/my_calls.csv
 """
 
@@ -19,11 +22,17 @@ def main() -> None:
     p.add_argument("folder", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--audio-root", type=Path, default=None, help="Kaldi: base for relative paths")
+    p.add_argument(
+        "--segments-dir",
+        type=Path,
+        default=None,
+        help="Kaldi with a segments file: folder to write one wav per utterance into",
+    )
     p.add_argument("--audio-ext", default=".wav", help="Pairs: audio file extension")
     args = p.parse_args()
 
     if args.layout == "kaldi":
-        df = manifest_from_kaldi(args.folder, args.audio_root)
+        df = manifest_from_kaldi(args.folder, args.audio_root, args.segments_dir)
     else:
         df = manifest_from_pairs(args.folder, args.audio_ext)
 
