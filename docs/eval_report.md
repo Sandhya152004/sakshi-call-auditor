@@ -30,9 +30,14 @@ the Kaldi `segments` file).
 ## Known issues
 
 - Whisper large-v3-turbo with language auto-detect scores WER 1.58 / CER 1.13 on the first 100
-  MUCS Bengali-English utterances (2026-12-09). Error rates above 1 mean heavy insertions; check
-  the per-utterance CSV for repetition loops and wrong-language output, then rerun with
-  `--language bn` before comparing models.
+  MUCS Bengali-English utterances (2026-12-09). Per-utterance diagnosis:
+  - **Wrong language detection (main cause):** 53/100 hypotheses are in Gujarati script, 25 in
+    Devanagari, 1 in Welsh, none in Bengali. Words are often phonetically right but in the wrong
+    script (e.g. "লেখার রং কালোতে" → "લેખા રોં કાલો તે"), so WER is about 1 on most clips.
+  - **Repetition loops:** 3 clips (ids ending 0027, 0052, 0053) produce 6-49x the reference
+    length ("sy'n sy'n ...", "1-2-1-2 ..."). Without them corpus WER is 1.047.
+  - Next: rerun with `--language bn` (notebook cell 5b); if loops remain, add decoding guards
+    (repetition limit, max new tokens) as a separate, logged change.
 - MUCS references write English words in Latin script; a model that writes them in Bengali
   script is counted wrong by WER even when the word is right.
 - The first 100 MUCS utterances come from a single recording, so `--limit 100` numbers are not
