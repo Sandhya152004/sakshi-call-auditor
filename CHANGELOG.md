@@ -22,3 +22,9 @@ All notable changes are recorded here. Versions follow the roadmap (v0, v1, ...)
   data version `10cc5154366a` (first 100: `0d029a6f8536`).
 - Colab notebook `notebooks/01_asr_baseline_colab.ipynb` for the Whisper large-v3-turbo baseline
   (WER/CER pending the GPU run).
+
+### Results
+- Whisper large-v3-turbo (whisper-hf, language auto-detect) on the first 100 MUCS
+  Bengali-English test utterances, data version `0d029a6f8536`: corpus WER 1.578, CER 1.133,
+  English share 0.254 (Colab T4, 2026-12-09). Error rates above 1 point to heavy insertions;
+  under investigation.

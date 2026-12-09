@@ -68,7 +68,10 @@ docs/           architecture, decision records, data card, label guide, eval rep
 
 | Model | Dataset (version) | Utterances | WER | CER |
 | --- | --- | --- | --- | --- |
-| _to be filled from results/asr_baselines/_ | | | | |
+| Whisper large-v3-turbo (auto language) | MUCS 2021 bn-en test, first 100 (`0d029a6f8536`) | 100 | 1.578* | 1.133* |
+
+\* Above 1 because the model inserts far more words than the reference has; being investigated
+(see [docs/eval_report.md](docs/eval_report.md)).
 
 ## Roadmap
 

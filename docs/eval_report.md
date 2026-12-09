@@ -19,7 +19,7 @@ the Kaldi `segments` file).
 
 | Date | Model | Dataset | Data version | Utterances | WER | CER | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-10 | openai/whisper-large-v3-turbo | mucs_bn_test (first 100) | `0d029a6f8536` | 100 | _pending_ | _pending_ | Language auto-detect; run notebooks/01_asr_baseline_colab.ipynb |
+| 2026-12-09 | openai/whisper-large-v3-turbo | mucs_bn_test (first 100) | `0d029a6f8536` | 100 (998 words) | 1.578 | 1.133 | Colab T4, whisper-hf, language auto-detect, English share 0.254. WER > 1: hypotheses much longer than references (suspected repetition loops or wrong language/script); under investigation |
 
 ## Violation detection (v0, 30 calls)
 
@@ -29,6 +29,10 @@ the Kaldi `segments` file).
 
 ## Known issues
 
+- Whisper large-v3-turbo with language auto-detect scores WER 1.58 / CER 1.13 on the first 100
+  MUCS Bengali-English utterances (2026-12-09). Error rates above 1 mean heavy insertions; check
+  the per-utterance CSV for repetition loops and wrong-language output, then rerun with
+  `--language bn` before comparing models.
 - MUCS references write English words in Latin script; a model that writes them in Bengali
   script is counted wrong by WER even when the word is right.
 - The first 100 MUCS utterances come from a single recording, so `--limit 100` numbers are not
