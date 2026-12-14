@@ -1,7 +1,8 @@
 # Requirements
 
-Status: approved for v0 on 2026-12-14. Later versions are listed for direction only and are not
-committed. Timeline and task order: [roadmap.md](roadmap.md).
+Status: approved for v0 on 2026-12-14; acceptance criteria revised the same day for the 14-day
+MVP. Later versions are listed for direction only and are not committed. Timeline and task
+order: [roadmap.md](roadmap.md).
 
 > Sakshi flags *possible* issues based on RBI guidelines. It is not an official RBI document and
 > not legal advice.
@@ -60,12 +61,15 @@ A report must not present every flag as a confirmed violation. Each finding has 
 | `needs_human_review` | The evidence is suggestive but incomplete, or the model's confidence is low. |
 | `not_checkable` | The rule needs information the call does not provide (for example lender category, call log). |
 
-Independently, each finding records the conditions that weaken it:
+Independently, each finding records the conditions that weaken it, as separate fields:
 
 - **Uncertain transcription:** the quoted segment has low ASR confidence or comes from a segment
   the ASR is known to handle badly (for example a detected repetition loop).
-- **Unknown speaker:** v0 has no diarization, so a quote may come from the borrower, not the
-  collector. Findings that depend on who spoke are `needs_human_review` unless the speaker is known.
+- **Speaker:** `confirmed` only when it comes from the input (for example a labelled transcript),
+  otherwise `inferred` (guessed by the LLM from context) or `unknown`. v0 has no diarization, so
+  for audio the speaker is never `confirmed`. An inferred speaker is never presented as
+  confirmed. Findings that depend on who spoke are `needs_human_review` unless the speaker is
+  confirmed.
 
 The report also states, at call level, which checks ran and which could not run.
 
@@ -110,13 +114,18 @@ v0 is done when all of the following hold.
 
 **Evaluation** (following [evaluation_protocol.md](evaluation_protocol.md))
 
-7. ASR: full MUCS Bengali-English test set for at least Whisper large-v3-turbo and one
-   Indic-specific model; at least one model on a Hindi-English test set. Thresholds (such as the
-   Whisper loop guard) are chosen on the development split.
-8. Violation detection: 10 development calls and 30 test calls, both language pairs, clean calls in
-   both sets. If only 20 test calls can be made, the result is labelled **preliminary**.
-   A second annotator labels a sample and agreement is reported. Per-type precision, recall and F1
-   and call-level recall are reported. v0 sets no pass mark for these numbers.
+7. ASR: Whisper on the full MUCS Bengali-English test set. (Indic-specific model, Hindi-English
+   test set and the development split for the loop guard are deferred; see
+   [roadmap.md](roadmap.md).)
+8. Violation detection on **synthetic transcripts**: 10 development and 30 test transcripts,
+   Bengali-English and Hindi-English, at least a third clean, several violation types expressed in
+   varied ways. Expected labels are stored separately from predictions; the test set is frozen
+   before the final configuration is evaluated. Per-type precision, recall and F1, call-level
+   recall and false alarms on clean calls are reported, **labelled synthetic** and not presented
+   as evidence of real-world performance. Single annotator; results are preliminary. v0 sets no
+   pass mark for these numbers.
+8a. End-to-end check on 6-10 recorded role-play calls **if available**, processed locally only;
+   reported as preliminary. The MVP does not wait for them.
 
 **Engineering**
 

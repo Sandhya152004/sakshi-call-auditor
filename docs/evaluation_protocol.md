@@ -25,15 +25,22 @@ in two splits.
 `mucs_bn_dev` is built in Colab, never on the development laptop (the train archive is 3.9 GB), and
 only after the owner approves the download and the dataset terms are confirmed to allow it.
 
-### Violation detection (own calls)
+### Violation detection (v0: synthetic transcripts)
 
 | Split | Size | Content |
 | --- | --- | --- |
-| dev | 10 calls | Both language pairs, at least one clean call; used for prompt and threshold tuning |
-| test | 30 calls | Both language pairs, at least a third clean calls; frozen before the first detection run |
+| dev | 10 transcripts | Bengali-English and Hindi-English, clean calls included; used for prompt, retrieval and threshold tuning |
+| test | 30 transcripts | Both language pairs, at least a third clean, several violation types in varied wording; frozen (hash) before the final configuration is evaluated |
 
-If 40 calls cannot be produced: 10 dev and 20 test, and every result on that test set is labelled
-**preliminary**. Dev and test speakers are kept apart wherever possible.
+- Transcripts are synthetic (written for the project) and every result on them says so. They are
+  not evidence of real-world performance.
+- Expected labels live in their own files, never in the same file as model predictions.
+- Dev and test transcripts use different scenarios (no test call is a rewording of a dev
+  call), so tuning on dev cannot leak into the test score.
+- Single annotator (the owner inspects a sample for language, naturalness and labels), so results
+  are preliminary.
+- Recorded role-play calls (6-10, if available) are used for an end-to-end check only, processed
+  locally, and reported as preliminary.
 
 ## 2. What may be tuned, and on what
 
@@ -52,7 +59,7 @@ Every result row has one label in its notes:
 | --- | --- |
 | `final` | Settings chosen on dev; test run once with them |
 | `exploratory` | Smoke test, subset, or settings informed by test-set observations |
-| `preliminary` | Final procedure, but on a smaller test set than planned (for example 20 calls) |
+| `preliminary` | Final procedure, but on a small, synthetic or single-annotator test set (all v0 detection results) |
 
 ### Historical note: the Whisper loop guard
 

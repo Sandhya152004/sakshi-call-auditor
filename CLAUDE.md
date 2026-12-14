@@ -21,7 +21,7 @@ The repository is the source of truth (ADR-0004). Each topic has one home; link,
 v0 scope: Bengali-English and Hindi-English loan-recovery calls, recorded uploads, RBI recovery
 rules. Do not change the architecture without asking; record each significant decision as a new
 ADR whose status says whether it is proposed, accepted and implemented.
-Current phase: v0, task T1 (docs/roadmap.md).
+Current phase: v0, 14-day MVP plan, Day 1 (docs/roadmap.md).
 
 ## Layout
 ```

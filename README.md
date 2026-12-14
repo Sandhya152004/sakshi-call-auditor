@@ -84,7 +84,8 @@ Both rows are exploratory smoke tests on one recording, not final numbers
 
 - **v0 (committed):** audit a recorded Bengali-English or Hindi-English recovery call with an
   off-the-shelf ASR model, deterministic rule checks and a local LLM step over official RBI rules;
-  evaluated on 10 development and 30 test role-play calls.
+  a 14-day MVP, evaluated on synthetic transcripts (10 dev, 30 test) and, if available, a few
+  role-play recordings.
 - **v1 (planned):** diarization, PII redaction, fine-tuned ASR, tone features, 150-call test set.
 - **v2 / v3 (later):** tools for real users; real-time alerts.
 

@@ -44,6 +44,11 @@ All notable changes are recorded here. Versions follow the roadmap (v0, v1, ...)
   unchanged). `kb/sources.yaml`: 2026 amendment entry renamed `rbi-2026-recovery-amendment`, news
   no longer cited as a source. CLAUDE.md, README, architecture, data card and label guide updated.
 
+- 14-day MVP plan in the roadmap, with deferred items listed. Revised v0 acceptance criteria:
+  Whisper on the full MUCS Bengali-English test set; detection evaluated on synthetic transcripts
+  (10 dev, 30 test, labelled synthetic and preliminary); role-play recordings optional and local.
+  Speaker attribution is `confirmed`, `inferred` or `unknown`, never inferred-as-confirmed.
+
 ### Changed
 - `whisper-hf` backend: optional loop guard (`--compression-ratio-threshold`, temperature
   fallback, fixed `--seed`); off by default. Summary JSON records `language` and `decoding`.

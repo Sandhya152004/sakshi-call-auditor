@@ -33,7 +33,10 @@ issues are post-hoc analyses on test data. The loop-guard threshold 4.0 was also
 these test outputs, so any test-set run with it is **test-set-informed** until the threshold is
 re-chosen on a development split (ADR-0010, task T5). The rows themselves are kept unchanged.
 
-## Violation detection (v0: 10 dev calls, 30 test calls)
+## Violation detection (v0: synthetic transcripts, 10 dev / 30 test)
+
+Results here are on **synthetic** transcripts and are preliminary (single annotator). They are not
+evidence of real-world performance.
 
 | Date | Pipeline version | Prompt version | KB / catalog version | Data version | Violation type | Precision | Recall | F1 | Label | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
