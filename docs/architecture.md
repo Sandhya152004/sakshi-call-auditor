@@ -34,7 +34,8 @@ finding must be backed by a verbatim quote or metadata, a catalog rule id and an
 | Other ASR backends (IndicConformer, SraVaani, Maya Transcribe) | Comparison baselines | Registry slots only; one Indic model in T5 |
 | `rules/models.py` | `CallMetadata`, `Violation`, `ViolationType`, `Evidence` | Done; extended by the report schema in T4 |
 | `rules/time_rules.py` | Calling-hours check, no LLM | Done; rule id and window move to the catalog in T3 |
-| Call-frequency check | Only if the official text gives a measurable limit | T6, conditional |
+| `rules/frequency_rules.py` | Call-frequency check. RBI gives no limit, so it is a project setting, off by default | Done (ADR-0017, proposed) |
+| `rules/lexicon_rules.py`, `config/lexicon.yaml` | Phrase lexicon for threats, abuse, humiliation, third-party contact and missing identification; runs before the LLM step and does not replace it | Done; lexicon is a draft for native-speaker review (ADR-0017, proposed) |
 | Rules catalog and knowledge base | Official RBI sources, rule-level ids, versions, entity categories | `kb/sources.yaml` and downloader exist; catalog in T3 ([rules_catalog.md](rules_catalog.md)) |
 | `llm/gateway.py` | Provider-independent LLM calls by role | Done; privacy enforcement in T2 ([privacy.md](privacy.md)) |
 | LLM detection step | Candidate findings for language-based violation types; strict schema; verbatim-quote check | T7 |
