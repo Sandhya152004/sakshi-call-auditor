@@ -22,6 +22,11 @@ All notable changes are recorded here. Versions follow the roadmap (v0, v1, ...)
   data version `10cc5154366a` (first 100: `0d029a6f8536`).
 - Colab notebook `notebooks/01_asr_baseline_colab.ipynb` for the Whisper large-v3-turbo baseline
   (WER/CER pending the GPU run).
+- Romanised (script-normalised) WER/CER, `sakshi.eval.translit` (ADR-0014, proposed): both sides
+  mapped to lower-case Latin before scoring, so an English word written in Bengali script is not
+  automatically wrong. `sakshi-baseline-wer` adds `rwer`/`rcer` per utterance and
+  `corpus_rwer`/`corpus_rcer`/`romanizer_version` to the summary (extra fields only).
+  `scripts/rescore_romanized.py` rescores existing results CSVs.
 
 ### Results
 - Whisper large-v3-turbo (whisper-hf, language auto-detect) on the first 100 MUCS

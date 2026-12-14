@@ -40,6 +40,7 @@ finding must be backed by a verbatim quote or metadata, a catalog rule id and an
 | LLM detection step | Candidate findings for language-based violation types; strict schema; verbatim-quote check | T7 |
 | Report | Findings with status (`potential_violation`, `needs_human_review`, `not_checkable`), uncertainty flags, versions, disclaimer | T4 |
 | `eval/wer.py` | WER and CER for Bengali/Devanagari/Latin text; English share | Done |
+| `eval/translit.py` | Romanised WER/CER, reported next to plain WER/CER ([ADR-0014](adr/0014-romanised-wer-cer.md), proposed) | Done |
 | `data.py`, `scripts/make_manifest.py` | Manifests and data-version hash; Kaldi segments cutting | Done |
 | `cli.py` | `sakshi-baseline-wer`; `sakshi-audit` added in T10 | Partial |
 | `app/gradio_app.py` | Local demo | Partial: transcript and calling-hours check |
