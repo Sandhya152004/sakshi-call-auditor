@@ -8,7 +8,8 @@ timestamp, the exact words, the tone evidence and the rule it breaks. Built firs
 > Sakshi flags *possible* issues based on RBI guidelines. It is not an official RBI document and
 > not legal advice.
 
-**Status:** v0 in progress (see [Roadmap](#roadmap)).
+**Status:** v0 in progress. Scope and acceptance criteria: [docs/requirements.md](docs/requirements.md);
+current task: [docs/roadmap.md](docs/roadmap.md).
 
 ## How it works
 
@@ -17,8 +18,9 @@ call audio ─► speech recognition ─► transcript ─┬─► time rules (
                                                 └─► LLM + RBI rules (RAG)     ─┴─► report
 ```
 
-v1 adds diarization, PII redaction, tone features and a LangGraph agent. The full design lives in
-[docs/architecture.md](docs/architecture.md).
+Every finding is marked as a potential violation, a case needing human review, or a rule that
+could not be checked, and shows when the transcription or the speaker is uncertain. Design:
+[docs/architecture.md](docs/architecture.md); decisions: [docs/adr/](docs/adr/).
 
 ## Quick start
 
@@ -61,7 +63,8 @@ config/         LLM gateway profiles (dev / compare / final)
 kb/             rule sources (documents are downloaded, not committed)
 scripts/        one-off tools (manifests, downloads)
 tests/          pytest suite (runs in CI on Linux and Windows)
-docs/           architecture, decision records, data card, label guide, eval report
+docs/           requirements, architecture, roadmap, configuration, privacy, evaluation protocol,
+                eval report, rules catalog, data card, label guide, decision records
 ```
 
 ## Results
@@ -74,18 +77,27 @@ docs/           architecture, decision records, data card, label guide, eval rep
 \* Above 1 because the model inserts far more words than the reference has (wrong language,
 repetition loops); being fixed
 (see [docs/eval_report.md](docs/eval_report.md)).
+Both rows are exploratory smoke tests on one recording, not final numbers
+([evaluation protocol](docs/evaluation_protocol.md)).
 
 ## Roadmap
 
-- **v0 — Short MVP:** off-the-shelf ASR, time rules, basic RAG over RBI rules, 30 labelled calls, Gradio demo.
-- **v1 — Full system:** fine-tuned ASR, diarization, PII redaction, tone, LangGraph agent, 150-call eval set, web app, CI/CD.
-- **v2 — Real users:** know-your-rights chat, complaint drafts, QA dashboard, more languages.
-- **v3 — Real-time:** live alerts, voice-agent guardrail, partner pilot.
+- **v0 (committed):** audit a recorded Bengali-English or Hindi-English recovery call with an
+  off-the-shelf ASR model, deterministic rule checks and a local LLM step over official RBI rules;
+  evaluated on 10 development and 30 test role-play calls.
+- **v1 (planned):** diarization, PII redaction, fine-tuned ASR, tone features, 150-call test set.
+- **v2 / v3 (later):** tools for real users; real-time alerts.
+
+Details and task sequence: [docs/roadmap.md](docs/roadmap.md).
 
 ## Data and privacy
 
 No real borrower data is stored in this repository. Audio, transcripts and datasets live in
 git-ignored folders. Role-play recordings are made with written consent.
+By default nothing leaves your machine: the LLM step runs on a local model (Ollama). What may be
+sent elsewhere, and when, is set out in [docs/privacy.md](docs/privacy.md). *(Enforcement in code
+is in progress; until it lands, the default LLM profile can fall back to a cloud provider; see
+[docs/configuration.md](docs/configuration.md).)*
 
 ## Licence
 

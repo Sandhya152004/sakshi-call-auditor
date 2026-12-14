@@ -31,6 +31,19 @@ All notable changes are recorded here. Versions follow the roadmap (v0, v1, ...)
 - Same with `--language bn`: WER 1.506, CER 0.954; script fixed, 12 clips loop (WER 0.960
   without them); English words come out in Bengali script.
 
+### Documentation
+- Repository made the source of truth for engineering docs (ADR-0004). New: requirements (scope,
+  uncertainty statuses, v0 acceptance criteria), roadmap with task sequence T1-T10, configuration,
+  privacy (data classes, outbound flows), evaluation protocol (dev/test splits, result labels),
+  rules catalog skeleton (official RBI sources only, versioned rules).
+- ADRs 0004-0013: source of truth, local-only LLM by default, LLM gateway, manifest-hash
+  versioning, Gradio for v0, Kaldi segment cutting, Whisper loop guard and threshold history,
+  versioned RBI knowledge base, git workflow (main by default; amends 0001), simplified v1
+  (proposed).
+- Earlier Whisper results labelled exploratory and test-set-informed (notes appended; rows
+  unchanged). `kb/sources.yaml`: 2026 amendment entry renamed `rbi-2026-recovery-amendment`, news
+  no longer cited as a source. CLAUDE.md, README, architecture, data card and label guide updated.
+
 ### Changed
 - `whisper-hf` backend: optional loop guard (`--compression-ratio-threshold`, temperature
   fallback, fixed `--seed`); off by default. Summary JSON records `language` and `decoding`.

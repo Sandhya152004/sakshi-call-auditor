@@ -1,6 +1,6 @@
 # 1. Record architecture decisions
 
-Date: 2026-12-09 · Status: accepted
+Date: 2026-12-09 · Status: accepted · Amended by [ADR-0012](0012-git-workflow.md) (git workflow)
 
 ## Context
 Many technical choices will be made over several months, often with breaks in between. Interviewers

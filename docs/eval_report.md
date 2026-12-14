@@ -1,6 +1,8 @@
 # Evaluation report
 
 Every number below names its model, data version (manifest hash) and date. Add rows; do not overwrite.
+How results are produced and labelled (`final`, `exploratory`, `preliminary`):
+[evaluation_protocol.md](evaluation_protocol.md).
 
 ## ASR baselines
 
@@ -22,11 +24,20 @@ the Kaldi `segments` file).
 | 2026-12-09 | openai/whisper-large-v3-turbo | mucs_bn_test (first 100) | `0d029a6f8536` | 100 (998 words) | 1.578 | 1.133 | Colab T4, whisper-hf, language auto-detect, English share 0.254. WER > 1: hypotheses much longer than references (suspected repetition loops or wrong language/script); under investigation |
 | 2026-12-09 | openai/whisper-large-v3-turbo | mucs_bn_test (first 100) | `0d029a6f8536` | 100 (998 words) | 1.506 | 0.954 | Colab T4, whisper-hf, `--language bn`, greedy. 99/100 in Bengali script; 12 clips loop (WER 0.960 without them) |
 
-## Violation detection (v0, 30 calls)
+#### Status of the results above (note added 2026-12-14)
 
-| Date | Pipeline version | Violation type | Precision | Recall | F1 | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+Both rows above are **exploratory**: they use only the first 100 utterances of the frozen test set
+(one recording), and the second run's language setting (`--language bn`) was chosen after
+inspecting the first run's test outputs. The figures "without loop clips" (1.047, 0.960) in Known
+issues are post-hoc analyses on test data. The loop-guard threshold 4.0 was also chosen from
+these test outputs, so any test-set run with it is **test-set-informed** until the threshold is
+re-chosen on a development split (ADR-0010, task T5). The rows themselves are kept unchanged.
+
+## Violation detection (v0: 10 dev calls, 30 test calls)
+
+| Date | Pipeline version | Prompt version | KB / catalog version | Data version | Violation type | Precision | Recall | F1 | Label | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | | | | |
 
 ## Known issues
 
