@@ -35,7 +35,8 @@ finding must be backed by a verbatim quote or metadata, a catalog rule id and an
 | `rules/models.py` | `CallMetadata`, `Violation`, `ViolationType`, `Evidence` | Done; extended by the report schema in T4 |
 | `rules/time_rules.py` | Calling-hours check, no LLM | Done; rule id and window move to the catalog in T3 |
 | Call-frequency check | Only if the official text gives a measurable limit | T6, conditional |
-| Rules catalog and knowledge base | Official RBI sources, rule-level ids, versions, entity categories | `kb/sources.yaml` and downloader exist; catalog in T3 ([rules_catalog.md](rules_catalog.md)) |
+| Rules catalog and knowledge base | Official RBI sources, rule-level ids, versions, entity categories | `kb/sources.yaml` filled with verified links; downloader; catalog in T3 ([rules_catalog.md](rules_catalog.md)) |
+| `kb/chunk.py`, `kb/retrieve.py`, `kb/evaluate.py` | Clause-level chunks of the RBI texts; BM25 retrieval behind a `Retriever` interface; recall@k / MRR (`sakshi-kb-eval`) | Baseline on branch `feat/kb-bm25` (ADR-0015, proposed) |
 | `llm/gateway.py` | Provider-independent LLM calls by role | Done; privacy enforcement in T2 ([privacy.md](privacy.md)) |
 | LLM detection step | Candidate findings for language-based violation types; strict schema; verbatim-quote check | T7 |
 | Report | Findings with status (`potential_violation`, `needs_human_review`, `not_checkable`), uncertainty flags, versions, disclaimer | T4 |
@@ -67,6 +68,7 @@ No database or other server is needed in v0.
 | litellm | LLM gateway | `llm` extra |
 | Gradio | Demo UI | `app` extra |
 | jiwer, pandas, pydantic, pyyaml | Core | Always |
+| pypdf | Text of PDF-only RBI sources (knowledge base) | Always (small, pure Python) |
 | Colab / Kaggle | Free GPU for allowed data | ASR evaluation |
 
 ## Design rules

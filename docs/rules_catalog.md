@@ -36,15 +36,24 @@ downloaded into `kb/raw/` (git-ignored).
 | `violation_types` | Matching `ViolationType` values (see [label_guide.md](label_guide.md)) |
 | `status` | `unverified` or `verified` (checked against the official text, with date) |
 
-## Source documents (to be confirmed in T3)
+## Source documents
+
+Links, numbers, dates and relevant paragraphs are in `kb/sources.yaml`. They were filled in on
+2026-12-15 in an unattended run and have not yet been reviewed by Sandhya. Rule rows below are still
+to be written (T3).
 
 | `source_id` | Document | Status |
 | --- | --- | --- |
 | `rbi-2022-recovery-agents-press-release` | RBI press release of 12 August 2022 announcing the instructions on recovery agents. A pointer to the instructions, not itself the rule text | Official link recorded |
-| *(id set in T3)* | The 2022 instructions themselves (the circular the press release announces) | To be located on rbi.org.in |
-| `rbi-2026-recovery-amendment` | RBI 2026 amendment directions on recovery, effective 1 January 2027 | Official link missing |
-| `rbi-fair-practices-code` | Fair Practices Code provisions relevant to recovery | Official link missing |
-| `rbi-integrated-ombudsman-scheme` | Integrated Ombudsman Scheme (complaint drafts, v2) | Official link missing; not used in v0 |
+| `rbi-2022-recovery-agents-circular` | RBI/2022-23/108 of 12 August 2022, the circular itself (para 2: calls only 8:00 a.m. to 7:00 p.m., no intimidation or harassment) | Paragraphs checked |
+| `rbi-2026-recovery-amendment` | Press release 2026-2027/827 of 6 August 2026 listing nine entity-specific amendment directions, in force from 1 January 2027 | Official link recorded |
+| `rbi-2026-recovery-amendment-cb` | Commercial Banks RBC Fourth Amendment Directions, 2026 (Section L, paras 454A-454AB) | Paragraphs checked |
+| `rbi-2026-recovery-amendment-nbfc` | NBFC RBC Third Amendment Directions, 2026 (paras 100A-100AB) | Paragraphs checked |
+| `rbi-fair-practices-code` | Commercial Banks RBC Directions, 2025 (updated as on 1 October 2026): Fair Practices Code paras 326-347; recovery agents paras 442-454 (deleted from 1 January 2027) | Paragraphs checked |
+| `rbi-integrated-ombudsman-scheme` | Reserve Bank - Integrated Ombudsman Scheme, 2026 (in force from 1 July 2026) | Official link recorded; PDF needs a manual download; not used in v0 |
+
+The other seven 2026 amendment directions (SFBs, LABs, RRBs, UCBs, RCBs, AIFIs, HFCs) and the
+NBFC RBC Directions, 2025 are not in the knowledge base yet.
 
 ## Rules
 

@@ -42,6 +42,20 @@ evidence of real-world performance.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | | | | | |
 
+## Rule retrieval (knowledge base)
+
+Question set: `kb/eval/questions.yaml` (draft, single author, not yet reviewed by Sandhya): 20
+questions (10 English, 6 Hinglish, 4 Banglish), 12 dev / 8 test, written before the first run.
+recall@3 = share of questions with an acceptable paragraph in the top 3; MRR over the top 10.
+Command: `uv run sakshi-kb-eval [--split dev|test]`. KB: 6 sources from `kb/sources.yaml`
+downloaded 2026-12-15 (the Ombudsman Scheme PDF is missing: CAPTCHA), 935 chunks.
+
+| Date | Retriever | KB version | Data version | Split | Questions | recall@3 | MRR | Label | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 | BM25 (k1 1.5, b 0.75), in-memory | `cdbf130bf8e6` | `b5b3f25f5bfa` | dev | 12 | 0.667 | 0.537 | preliminary | Untuned baseline. en 0.833, Hinglish 1.000, Banglish 0.000 (n = 6 / 3 / 3) |
+| 2026-12-15 | BM25 (k1 1.5, b 0.75), in-memory | `cdbf130bf8e6` | `b5b3f25f5bfa` | test | 8 | 0.625 | 0.458 | preliminary | Same run settings; en 0.750, Hinglish 0.667, Banglish 0.000 (n = 4 / 3 / 1) |
+| 2026-12-15 | BM25 (k1 1.5, b 0.75), in-memory | `cdbf130bf8e6` | `b5b3f25f5bfa` | all | 20 | 0.650 | 0.506 | preliminary | Banglish 0 / 4 in the top 3; misses also on "father died" (rule says "bereavement") and "arrested, jail" (rule says "misleading representations") |
+
 ## Known issues
 
 - Whisper large-v3-turbo with language auto-detect scores WER 1.58 / CER 1.13 on the first 100
@@ -69,3 +83,7 @@ evidence of real-world performance.
   script is counted wrong by WER even when the word is right.
 - The first 100 MUCS utterances come from a single recording, so `--limit 100` numbers are not
   representative; report the full test set before choosing a model to fine-tune.
+- Rule retrieval (BM25, 2026-12-15): Banglish questions written in Bengali words get no keyword
+  overlap with the English RBI text (recall@3 0 / 4). Retrieval ignores applicability and dates,
+  so the microfinance paragraph 410(2) (9:00–18:00) and paragraphs deleted on 2027-01-01 rank
+  next to the current rule (ADR-0015).
