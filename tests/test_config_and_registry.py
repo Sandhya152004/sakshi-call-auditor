@@ -24,7 +24,7 @@ def test_llm_unknown_profile_or_role():
 def test_asr_registry():
     assert "whisper-hf" in available_backends()
     with pytest.raises(NotImplementedError):
-        get_asr("indicconformer")
+        get_asr("maya-transcribe")  # no confirmed public model yet
     with pytest.raises(ValueError):
         get_asr("not-a-model")
 

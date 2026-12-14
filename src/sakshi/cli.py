@@ -11,6 +11,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from sakshi.asr import available_backends, get_asr
+from sakshi.asr.registry import DEFAULT_MODELS
 from sakshi.config import get_settings
 from sakshi.data import load_manifest, manifest_hash
 from sakshi.eval.wer import corpus_scores, english_share, utterance_scores
@@ -22,8 +23,24 @@ def baseline_wer_main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description="Baseline WER/CER for an ASR model on a manifest.")
     p.add_argument("--manifest", type=Path, required=True, help="CSV with id,audio_path,text")
     p.add_argument("--backend", default=settings.asr_backend, choices=available_backends())
-    p.add_argument("--model", default=settings.asr_model, help="Model id for the backend")
-    p.add_argument("--language", default=None, help="Force a language code; default: detect")
+    p.add_argument(
+        "--model",
+        default=None,
+        help="Model id for the backend; default: SAKSHI_ASR_MODEL for the default backend, "
+        "otherwise the backend's own default model",
+    )
+    p.add_argument(
+        "--language",
+        default=None,
+        help="Force a language code; default: detect. indicconformer requires it (e.g. bn); "
+        "sravaani does not accept it",
+    )
+    p.add_argument(
+        "--decoding",
+        choices=["ctc", "rnnt"],
+        default="ctc",
+        help="indicconformer only: CTC or RNNT decoder (default ctc)",
+    )
     p.add_argument(
         "--compression-ratio-threshold",
         type=float,
@@ -41,14 +58,24 @@ def baseline_wer_main(argv: list[str] | None = None) -> None:
         df = df.head(args.limit)
     data_version = manifest_hash(df)
 
-    kwargs = {}
+    model_id = args.model
+    if model_id is None:
+        model_id = settings.asr_model if args.backend == settings.asr_backend else None
+    model_id = model_id or DEFAULT_MODELS.get(args.backend)
+
+    kwargs: dict = {}
     if args.backend == "whisper-hf":
         kwargs = {
             "language": args.language,
             "compression_ratio_threshold": args.compression_ratio_threshold,
             "seed": args.seed,
         }
-    asr = get_asr(args.backend, model_id=args.model, **kwargs)
+    elif args.backend == "indicconformer":
+        kwargs = {"language": args.language, "decoding": args.decoding}
+    elif args.backend == "sravaani":
+        kwargs = {"language": args.language}
+    asr = get_asr(args.backend, model_id=model_id, **kwargs)
+    model_id = model_id or asr.name
 
     rows = []
     for row in tqdm(df.itertuples(index=False), total=len(df), desc=asr.name):
@@ -68,13 +95,13 @@ def baseline_wer_main(argv: list[str] | None = None) -> None:
     results = pd.DataFrame(rows)
     corpus = corpus_scores(results["reference"].tolist(), results["hypothesis"].tolist())
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    safe_model = args.model.replace("/", "__")
+    safe_model = model_id.replace("/", "__")
     args.out_dir.mkdir(parents=True, exist_ok=True)
     per_utt = args.out_dir / f"{safe_model}_{data_version}_{stamp}.csv"
     results.to_csv(per_utt, index=False)
 
     summary = {
-        "model": args.model,
+        "model": model_id,
         "backend": args.backend,
         # Decoding settings, so runs of the same model can be told apart.
         "language": args.language or "auto",
