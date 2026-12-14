@@ -49,6 +49,12 @@ All notable changes are recorded here. Versions follow the roadmap (v0, v1, ...)
   (10 dev, 30 test, labelled synthetic and preliminary); role-play recordings optional and local.
   Speaker attribution is `confirmed`, `inferred` or `unknown`, never inferred-as-confirmed.
 
+- Deterministic text rules (ADR-0017, proposed): lexicon detector for threats, abuse,
+  humiliation/privacy, third-party contact and missing identification in Bengali, Hindi, English,
+  Banglish and Hinglish (`config/lexicon.yaml`, draft for native-speaker review), with verbatim
+  segment quotes and timestamps. Excessive-calling check with the project setting
+  `SAKSHI_MAX_CALLS_PER_DAY`, off by default because RBI gives no number.
+
 ### Changed
 - `whisper-hf` backend: optional loop guard (`--compression-ratio-threshold`, temperature
   fallback, fixed `--seed`); off by default. Summary JSON records `language` and `decoding`.

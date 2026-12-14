@@ -18,6 +18,8 @@ or from a `.env` file in the project root (copy `.env.example`; never commit `.e
 | `SAKSHI_ASR_MODEL` | `openai/whisper-large-v3-turbo` | Model id for the backend | No (model download only) |
 | `SAKSHI_CALLING_WINDOW_START` / `_END` | `08:00` / `19:00` | Calling-hours window | No |
 | `SAKSHI_TIMEZONE` | `Asia/Kolkata` | Local time for the calling-hours check | No |
+| `SAKSHI_MAX_CALLS_PER_DAY` | unset (check off) | Excessive-calling check: flag when `calls_to_borrower_today` is above this. **A project setting, not an RBI number**: RBI forbids persistent or excessive calling but gives no limit ([ADR-0017](adr/0017-lexicon-text-rules-and-call-frequency-setting.md)) | No |
+| `SAKSHI_LEXICON_PATH` | `config/lexicon.yaml` | Phrase lexicon for the text rules (draft, native-speaker review pending) | No |
 
 The calling-hours window is a setting today. From T3 it is read from the rules catalog by rule
 version and effective date; the setting will then only override it for experiments.
