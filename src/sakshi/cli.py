@@ -125,7 +125,7 @@ def kb_eval_main(argv: list[str] | None = None) -> None:
         "kb_version": kb_version(chunks),
         "n_chunks": len(chunks),
         "sources": sorted({c.source_id for c in chunks}),
-        "questions": str(args.questions),
+        "questions_file": str(args.questions),
         "data_version": questions_version(args.questions),
         "split": args.split or "all",
         "created_utc": stamp,

@@ -164,6 +164,8 @@ def test_kb_eval_cli_on_fake_documents(tmp_path, capsys, monkeypatch):
     assert summary["overall"] == {"n": 2, "recall@3": 1.0, "mrr": 1.0}
     assert summary["retriever"] == "bm25" and len(summary["kb_version"]) == 12
     assert summary["data_version"] == questions_version(questions)
+    assert summary["questions_file"] == str(questions)
+    assert [q["rank"] for q in summary["questions"]] == [1, 1]
     assert "kb_version" in capsys.readouterr().out
 
 
