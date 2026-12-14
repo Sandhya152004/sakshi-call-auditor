@@ -49,6 +49,17 @@ All notable changes are recorded here. Versions follow the roadmap (v0, v1, ...)
   (10 dev, 30 test, labelled synthetic and preliminary); role-play recordings optional and local.
   Speaker attribution is `confirmed`, `inferred` or `unknown`, never inferred-as-confirmed.
 
+- ASR backends `indicconformer` (`ai4bharat/indic-conformer-600m-multilingual`, CTC or RNNT) and
+  `sravaani` (`ARTPARK-IISc/SraVaani-1.0`), loaded through Hugging Face remote code as on their
+  model cards (both MIT, gated). New `asr-indic` extra (onnx, onnxruntime 1.20.1). Tested with
+  fakes only; not yet run on audio. `maya-transcribe` stays a stub (no public model found).
+  ADR-0016 (proposed).
+- `notebooks/02_asr_compare_full_test.ipynb`: Whisper large-v3-turbo (`--language bn`, loop
+  guard 4.0) and IndicConformer on the full frozen MUCS Bengali-English test set
+  (`10cc5154366a`), with a runtime estimate. Not yet run.
+
 ### Changed
+- `sakshi-baseline-wer`: new `--decoding` option (IndicConformer). Without `--model`, a backend
+  other than the default uses its own default model instead of the Whisper id.
 - `whisper-hf` backend: optional loop guard (`--compression-ratio-threshold`, temperature
   fallback, fixed `--seed`); off by default. Summary JSON records `language` and `decoding`.

@@ -31,7 +31,8 @@ finding must be backed by a verbatim quote or metadata, a catalog rule id and an
 | --- | --- | --- |
 | `asr/base.py`, `asr/registry.py` | One `transcribe(path) -> Transcript` interface; pick a backend by name | Done |
 | `asr/hf_whisper.py` | Whisper through Hugging Face transformers; optional language and loop guard | Done |
-| Other ASR backends (IndicConformer, SraVaani, Maya Transcribe) | Comparison baselines | Registry slots only; one Indic model in T5 |
+| `asr/indic_conformer.py`, `asr/sravaani.py` | Indic comparison baselines (IndicConformer 600M, SraVaani-1.0) through Hugging Face remote code; no timestamps | Code and fake-based tests done; not yet run on audio ([ADR-0016](adr/0016-indic-asr-backends-via-remote-code.md), proposed) |
+| Maya Transcribe slot | Hindi/Hinglish baseline | Stub: no public model of that name confirmed |
 | `rules/models.py` | `CallMetadata`, `Violation`, `ViolationType`, `Evidence` | Done; extended by the report schema in T4 |
 | `rules/time_rules.py` | Calling-hours check, no LLM | Done; rule id and window move to the catalog in T3 |
 | Call-frequency check | Only if the official text gives a measurable limit | T6, conditional |
@@ -43,7 +44,7 @@ finding must be backed by a verbatim quote or metadata, a catalog rule id and an
 | `data.py`, `scripts/make_manifest.py` | Manifests and data-version hash; Kaldi segments cutting | Done |
 | `cli.py` | `sakshi-baseline-wer`; `sakshi-audit` added in T10 | Partial |
 | `app/gradio_app.py` | Local demo | Partial: transcript and calling-hours check |
-| `notebooks/` | GPU runs on Colab or Kaggle for data allowed there | One ASR baseline notebook |
+| `notebooks/` | GPU runs on Colab or Kaggle for data allowed there | ASR baseline notebook; full-test comparison notebook (02, not yet run) |
 
 ## Data flow and storage (v0)
 
@@ -62,6 +63,7 @@ No database or other server is needed in v0.
 | Dependency | Use | Required for |
 | --- | --- | --- |
 | PyTorch, transformers, accelerate, soundfile, librosa | ASR | `asr` extra |
+| onnx, onnxruntime (1.20.1; onnxruntime-gpu on Colab) | IndicConformer | `asr-indic` extra |
 | ffmpeg (system tool) | Decoding MP3 and other non-WAV uploads | MP3 input only |
 | Ollama (local server) | LLM step | v0 LLM step |
 | litellm | LLM gateway | `llm` extra |

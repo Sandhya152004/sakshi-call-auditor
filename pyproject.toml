@@ -31,6 +31,12 @@ asr = [
 llm = ["litellm>=1.50"]
 # Simple v0 demo UI.
 app = ["gradio>=4.40"]
+# IndicConformer runs ONNX files; versions pinned as on its model card. Use with `asr`.
+# On a GPU (Colab) the notebook installs onnxruntime-gpu==1.20.1 instead of onnxruntime.
+asr-indic = [
+    "onnx==1.20.1",
+    "onnxruntime==1.20.1",
+]
 
 [dependency-groups]
 dev = [
