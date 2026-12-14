@@ -23,7 +23,17 @@ All notable changes are recorded here. Versions follow the roadmap (v0, v1, ...)
 - Colab notebook `notebooks/01_asr_baseline_colab.ipynb` for the Whisper large-v3-turbo baseline
   (WER/CER pending the GPU run).
 
+- Knowledge base (branch `feat/kb-bm25`, ADR-0015 proposed): verified official links and
+  paragraphs in `kb/sources.yaml` (2022 recovery-agents circular, 2026 recovery amendment
+  directions for commercial banks and NBFCs in force from 2027-01-01, 2025 commercial-bank
+  Responsible Business Conduct directions with the Fair Practices Code, Integrated Ombudsman
+  Scheme 2026); clause-level chunking (`sakshi.kb.chunk`, adds `pypdf`); BM25 retrieval
+  (`sakshi.kb.retrieve`); `sakshi-kb-eval` (recall@k, MRR); draft question set
+  `kb/eval/questions.yaml`. The downloader no longer saves CAPTCHA pages.
+
 ### Results
+- Rule retrieval, BM25 baseline (2026-12-15, KB `cdbf130bf8e6`, questions `b5b3f25f5bfa`,
+  preliminary): recall@3 0.65, MRR 0.506 on 20 draft questions; Banglish 0 / 4.
 - Whisper large-v3-turbo (whisper-hf, language auto-detect) on the first 100 MUCS
   Bengali-English test utterances, data version `0d029a6f8536`: corpus WER 1.578, CER 1.133,
   English share 0.254 (Colab T4, 2026-12-09). Error rates above 1 point to heavy insertions;

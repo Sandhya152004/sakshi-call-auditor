@@ -94,3 +94,46 @@ def baseline_wer_main(argv: list[str] | None = None) -> None:
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     print(json.dumps(summary, indent=2))
+
+
+def kb_eval_main(argv: list[str] | None = None) -> None:
+    """Evaluate rule retrieval (recall@k, MRR) on the knowledge-base question set."""
+    from sakshi.kb.chunk import RAW_DIR, kb_version, load_chunks
+    from sakshi.kb.evaluate import QUESTIONS, evaluate, load_questions, questions_version
+    from sakshi.kb.retrieve import BM25Retriever
+
+    settings = get_settings()
+    p = argparse.ArgumentParser(description="Retrieval recall@k and MRR on kb/eval questions.")
+    p.add_argument("--questions", type=Path, default=QUESTIONS)
+    p.add_argument("--raw-dir", type=Path, default=RAW_DIR, help="Downloaded RBI documents")
+    p.add_argument("--split", default=None, help="Only questions of this split (dev or test)")
+    p.add_argument("-k", type=int, default=3)
+    p.add_argument("--out-dir", type=Path, default=settings.results_dir / "kb_eval")
+    args = p.parse_args(argv)
+
+    chunks = load_chunks(args.raw_dir)
+    if not chunks:
+        raise SystemExit(f"No documents in {args.raw_dir}: run `python -m sakshi.kb.download`")
+    questions = load_questions(args.questions)
+    if args.split:
+        questions = [q for q in questions if q.split == args.split]
+    retriever = BM25Retriever(chunks)
+    result = evaluate(retriever, questions, k=args.k)
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    summary = {
+        **retriever.params,
+        "kb_version": kb_version(chunks),
+        "n_chunks": len(chunks),
+        "sources": sorted({c.source_id for c in chunks}),
+        "questions_file": str(args.questions),
+        "data_version": questions_version(args.questions),
+        "split": args.split or "all",
+        "created_utc": stamp,
+        **result,
+    }
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    out = args.out_dir / f"{retriever.name}_{summary['kb_version']}_{stamp}.json"
+    out.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    brief = {k: v for k, v in summary.items() if k != "questions"}
+    print(json.dumps(brief, indent=2, ensure_ascii=False))
+    print(f"written {out}")

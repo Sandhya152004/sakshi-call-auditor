@@ -8,39 +8,131 @@
 # Only official RBI publications are sources. News articles may help find a document but are
 # never the source. Individual rules (paragraph, effective dates, entity categories) are listed
 # in docs/rules_catalog.md; different versions of a rule are kept as separate entries there.
+#
+# URLs point to the HTML notification pages on www.rbi.org.in where possible: the PDF copies on
+# rbidocs.rbi.org.in answer automated downloads with a CAPTCHA page. For a PDF-only source, open
+# the link in a browser and save the file into kb/raw/ under the name the downloader prints.
+#
+# status values:
+#   verified-link     the page was opened on 2026-12-15 and number/date/title copied from it
+#   verified-sections additionally the listed sections were read in the official text
+# (Checked by Claude Code in an unattended run on 2026-12-15; Sandhya has not reviewed them yet.)
+#   todo              not yet located
+# Anything marked UNVERIFIED in `sections` or `notes` was not read in the official text.
 
 sources:
   - id: rbi-2022-recovery-agents-press-release
     title: "Outsourcing of Financial Services - Responsibilities of regulated entities employing Recovery Agents (press release 2022-2023/707)"
-    url: "https://website.rbi.org.in/web/rbi/-/press-releases/outsourcing-of-financial-services-responsibilities-of-regulated-entities-employing-recovery-agents-54205"
+    url: "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=54205"
+    alt_url: "https://website.rbi.org.in/web/rbi/-/press-releases/outsourcing-of-financial-services-responsibilities-of-regulated-entities-employing-recovery-agents-54205"
     issued: "2022-08-12"
     effective: "2022-08-12"
     applies_to: [commercial banks, cooperative banks, NBFCs, ARCs]
     status: verified-link
-    notes: "Bars intimidation, harassment and recovery calls before 8 am or after 7 pm. Add the full circular link from this page."
+    notes: "Press release announcing the circular rbi-2022-recovery-agents-circular. A pointer, not the rule text."
+
+  - id: rbi-2022-recovery-agents-circular
+    title: "Outsourcing of Financial Services - Responsibilities of regulated entities employing Recovery Agents"
+    number: "RBI/2022-23/108; DOR.ORG.REC.65/21.04.158/2022-23"
+    url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12378&Mode=0"
+    pdf_url: "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/NT1085404663A577943BBB344A37057621C17.PDF"
+    issued: "2022-08-12"
+    effective: "2022-08-12"  # no separate effective date stated; date of issue
+    applies_to:
+      - "all commercial banks (including LABs, RRBs and SFBs) excluding Payments Banks"
+      - "All-India Financial Institutions (Exim Bank, NABARD, NHB, SIDBI, NaBFID)"
+      - "all NBFCs including HFCs"
+      - "Primary (Urban) Co-operative Banks, State Co-operative Banks, District Central Co-operative Banks"
+      - "all Asset Reconstruction Companies"
+    excludes: "microfinance loans covered by the Microfinance Directions of 2022-03-14 (para 6)"
+    status: verified-sections
+    sections:
+      - "para 2: no intimidation or harassment of any kind, verbal or physical; includes intruding on the privacy of family members, referees and friends, threatening and/or anonymous calls, persistently calling the borrower, calls before 8:00 a.m. and after 7:00 p.m., false and misleading representations (footnote 1: 'persistently' = calling repeatedly)"
+      - "para 3: supplements the existing guidelines listed in the Annex"
+      - "para 4: violations will be viewed seriously"
+      - "paras 5-6: applicability and microfinance exclusion"
+    notes: "Paragraphs above checked in the downloaded text on 2026-12-15. Whether it is superseded by the 2026 amendment directions on 2027-01-01 is not stated in the 2026 texts: UNVERIFIED, Sandhya to check."
 
   - id: rbi-2026-recovery-amendment
-    title: "RBI 2026 amendment directions on recovery of loans (title to be copied from the official text)"
-    url: "TODO: add the official rbi.org.in link"
-    issued: "TODO"
+    title: "RBI Issues Amendment Directions on 'Conduct of Regulated Entities in Recovery of Loans and Engagement of Recovery Agents' (press release 2026-2027/827)"
+    url: "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63305"
+    issued: "2026-08-06"
     effective: "2027-01-01"
-    applies_to: [TODO]
-    status: todo
-    notes: "Effective date from the project decision of 2026-12-14; confirm it, the issue date and the regulated-entity categories from the official text (T3). Do not copy them from news reports."
+    applies_to: [all regulated entities, through nine entity-specific amendment directions]
+    status: verified-link
+    sections:
+      - "para 1: final directions after the draft of 2026-05-20"
+      - "para 2: lists the nine amendment directions (notification Id=13665 to Id=13673) and the effective date 2027-01-01"
+    notes: >-
+      Overview only; the rules are in the entity-specific directions. Two are listed below
+      (commercial banks, NBFCs). The others, not yet opened (UNVERIFIED): SFBs Id=13666,
+      LABs Id=13667, RRBs Id=13668, UCBs Id=13669, RCBs Id=13670, AIFIs Id=13671, HFCs Id=13673
+      (https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=<id>&Mode=0).
+
+  - id: rbi-2026-recovery-amendment-cb
+    title: "Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Fourth Amendment Directions, 2026"
+    number: "RBI/2026-27/223; DOR.MCS.REC.No.193/01-01-032/2026-27"
+    url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13665&Mode=0"
+    pdf_url: "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/NT2231ED57C3AA5F1493BA85E48591D755A18.PDF"
+    issued: "2026-08-06"
+    effective: "2027-01-01"
+    applies_to: ["Commercial Banks other than Small Finance Banks, Payments Banks, Regional Rural Banks and Local Area Banks"]
+    status: verified-sections
+    sections:
+      - "4(24A), 4(24B): definitions of recovery agency and recovery agent"
+      - "454P: call logs and recordings kept six months; borrower told the call is recorded"
+      - "454X: identity card and authorisation letter; agency phone number and grievance officer details"
+      - "454Y(1): discuss dues only with the borrower / guarantor; 454Y(2): civil manner"
+      - "454Y(4): contact only between 08:00 and 19:00 hours; honour a request to avoid a particular time"
+      - "454Y(6): avoid bereavement, medical emergencies, marriage functions"
+      - "454Z(1)-(8): harsh methods: minatory or abusive language; posting recordings or personal details on social media; inappropriate messages; excessive calling or calls outside the prescribed hours; threatening and/or anonymous calls; intimidating or harassing the borrower or relatives, referees, friends or co-workers, including intruding on their privacy; threat of violence; false or misleading representations"
+      - "454AA: grievance redress; grievance officer details in all recovery communications"
+      - "454U: no access to contacts, SMS, call logs, photos or location on the borrower's phone"
+    notes: "Para 4(2) deletes paras 408-416 and 442-454 of the 2025 Commercial Banks RBC Directions and inserts Section L (paras 454A-454AB). Sections above checked in the downloaded text on 2026-12-15."
+
+  - id: rbi-2026-recovery-amendment-nbfc
+    title: "Reserve Bank of India (Non-Banking Financial Companies - Responsible Business Conduct) Third Amendment Directions, 2026"
+    number: "RBI/2026-27/230; DOR.MCS.REC.No.199/01-01-039/2026-27"
+    url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13672&Mode=0"
+    pdf_url: "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/NT230A919C5A725694DD78C1C3640B455C4E9.PDF"
+    issued: "2026-08-06"
+    effective: "2027-01-01"
+    applies_to: ["All NBFCs, excluding Mortgage Guarantee Companies, Core Investment Companies, NBFC-Account Aggregators, Standalone Primary Dealers, Non-Operating Financial Holding Companies and NBFCs with no customer interface"]
+    status: verified-sections
+    sections:
+      - "6(11A), 6(11B): definitions"
+      - "100I: IIBF certificate; agents already engaged get one year from the effective date"
+      - "100P: call records and recordings kept six months"
+      - "100X: identification of agents"
+      - "100Y(1)-(9): conduct; 100Y(4) contact only between 08:00 and 19:00 hours"
+      - "100Z(1)-(8): harsh methods (same eight items as the commercial-bank para 454Z)"
+      - "100AA: grievance redress"
+    notes: "Mirrors the commercial-bank text with paras 100A-100AB (sections listed above checked in the downloaded text on 2026-12-15). Para 4(2) deletes sub-paragraphs 7(7) and 7(8) of the 2025 NBFC directions; the further deletions (paras 26, 27, 89-97 and the old Section I) come from a summary: UNVERIFIED."
 
   - id: rbi-fair-practices-code
-    title: "Fair Practices Code for lenders (master circular / directions)"
-    url: "TODO: add the official rbi.org.in link"
-    issued: "TODO"
-    effective: "TODO"
-    applies_to: [TODO]
-    status: todo
+    title: "Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Directions, 2025 (Updated as on October 1, 2026)"
+    number: "RBI/2025-26/170; DOR.MCS.REC.No.89/01-01-032/2025-26"
+    url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140"
+    pdf_url: "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/170MD.PDF"
+    issued: "2025-11-28"
+    effective: "2025-11-28"  # para 2: in effect on issue, unless indicated otherwise
+    applies_to: ["Commercial Banks, excluding Small Finance Banks, Payments Banks and Local Area Banks (para 3)"]
+    status: verified-sections
+    sections:
+      - "Section A 'Fair Practices Code for Lenders', paras 326-347; 343: no undue harassment in recovery (persistently bothering borrowers at odd hours, muscle power); 345-347: board-approved code, grievance redress heard at least at the next higher level (346), code on the website (347)"
+      - "para 410 (I.4 Recovery of microfinance loans): harsh methods; 410(2): persistent calls or calls before 9:00 a.m. and after 6:00 p.m."
+      - "Section K 'Recovery Agents engaged by Banks', paras 442-454; 445: no intimidation or harassment, calls only between 8:00 a.m. and 7:00 p.m. (not for microfinance loans)"
+    notes: "The Fair Practices Code is no longer a separate master circular for commercial banks; it is a section of these consolidated directions. From 2027-01-01 paras 408-416 (including the microfinance para 410) and 442-454 are deleted and replaced by Section L (rbi-2026-recovery-amendment-cb para 4(2)). NBFCs have their own RBC Directions (not yet added). Paragraphs above checked in the downloaded text on 2026-12-15."
 
   - id: rbi-integrated-ombudsman-scheme
-    title: "Reserve Bank - Integrated Ombudsman Scheme"
-    url: "TODO: add the official rbi.org.in link"
-    issued: "TODO"
-    effective: "TODO"
-    applies_to: [regulated entities]
-    status: todo
-    notes: "Used for the complaint-draft feature in v2."
+    title: "Reserve Bank - Integrated Ombudsman Scheme, 2026"
+    url: "https://rbidocs.rbi.org.in/rdocs/content/pdfs/RBIOOS01072026OB_E.pdf"
+    announcement_url: "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62052"
+    issued: "2026-01-16"
+    effective: "2026-07-01"
+    applies_to: ["regulated entities covered by the Scheme (list UNVERIFIED)"]
+    status: verified-link
+    manual_download: true  # rbidocs answers automated requests with a CAPTCHA page
+    sections:
+      - "UNVERIFIED: the scheme text could not be opened automatically; clause numbers to be filled in after a manual download"
+    notes: "Press release 2025-2026/1936 of 2026-01-16. Replaces the 2021 scheme; complaints received before 2026-07-01 stay under RB-IOS 2021 (https://rbidocs.rbi.org.in/rdocs/content/pdfs/RBIOS2021_amendments05082022.pdf). Used for the complaint-draft feature in v2."

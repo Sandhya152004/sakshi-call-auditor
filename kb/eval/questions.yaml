@@ -1,0 +1,188 @@
+# Retrieval evaluation questions for the RBI knowledge base.
+#
+# STATUS: draft – Sandhya to review (language naturalness of the Hinglish/Banglish questions,
+# and whether the expected paragraphs are the right ones).
+#
+# Written on 2026-12-15 from the downloaded official texts BEFORE any retrieval run, so they are
+# not tuned to BM25. Tune retrieval settings on `split: dev` only (docs/evaluation_protocol.md);
+# `split: test` is for the final comparison (for example BM25 vs. all rules in the prompt, T7).
+#
+# `expected` lists every acceptable answer: the same rule appears in the 2022 circular, the 2025
+# commercial-bank directions and the 2026 amendment directions (banks and NBFCs). A retrieved
+# chunk counts if its source matches and its paragraph equals `para` or is a sub-clause of it
+# (sakshi.kb.evaluate). Paragraph numbers were checked against kb/raw/ texts on 2026-12-15.
+#
+# language: en | hinglish | banglish (Latin or native script, mixed with English words)
+
+shorthand:
+  cb: rbi-2026-recovery-amendment-cb     # commercial banks, in force from 2027-01-01
+  nbfc: rbi-2026-recovery-amendment-nbfc # NBFCs, in force from 2027-01-01
+  c22: rbi-2022-recovery-agents-circular # all REs listed in its para 5, since 2022-08-12
+  fpc: rbi-fair-practices-code           # commercial banks, 2025 directions (para 445 deleted from 2027-01-01)
+
+questions:
+  # --- calling hours -----------------------------------------------------------------
+  - id: q01
+    language: en
+    split: dev
+    question: "Can a recovery agent call me at 9:30 pm about my overdue personal loan?"
+    expected: &calling_hours
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454Y(4)"}
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454Z(4)"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100Y(4)"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100Z(4)"}
+      - {source_id: rbi-2022-recovery-agents-circular, para: "2"}
+      - {source_id: rbi-fair-practices-code, para: "445"}
+  - id: q11
+    language: hinglish
+    split: dev
+    question: "Recovery agent ne raat ko 10 baje call kiya, kya ye allowed hai?"
+    expected: *calling_hours
+  - id: q17
+    language: banglish
+    split: dev
+    question: "Recovery agent raat 9 tar por phone korche, eta ki RBI rule e allowed?"
+    expected: *calling_hours
+
+  # --- abusive language ----------------------------------------------------------------
+  - id: q02
+    language: en
+    split: dev
+    question: "The collection agent used abusive language and swore at me on the phone. Is that allowed?"
+    expected: &abuse
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454Z(1)"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100Z(1)"}
+      - {source_id: rbi-2022-recovery-agents-circular, para: "2"}
+      - {source_id: rbi-fair-practices-code, para: "445"}
+  - id: q12
+    language: hinglish
+    split: dev
+    question: "Agent mujhe gaali de raha tha aur phone pe abusive language use kar raha tha"
+    expected: *abuse
+  - id: q19
+    language: banglish
+    split: test
+    question: "Agent phone e khub kharap bhasha byabohar korche, gaali dicche"
+    expected: *abuse
+
+  # --- third parties, privacy ------------------------------------------------------------
+  - id: q03
+    language: en
+    split: dev
+    question: "The agent called my office colleagues and told them I have not repaid my loan."
+    expected: &third_party
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454Z(6)"}
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454Y(1)"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100Z(6)"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100Y(1)"}
+      - {source_id: rbi-2022-recovery-agents-circular, para: "2"}
+      - {source_id: rbi-fair-practices-code, para: "445"}
+  - id: q13
+    language: hinglish
+    split: test
+    question: "Agent ne meri family aur neighbours ko call karke bataya ki maine loan nahi chukaya"
+    expected: *third_party
+  - id: q18
+    language: banglish
+    split: dev
+    question: "Agent amar office er colleague der phone kore bolche je ami loan shodh korini"
+    expected: *third_party
+
+  # --- threats of violence ---------------------------------------------------------------
+  - id: q04
+    language: en
+    split: test
+    question: "The agent threatened to send people to beat me up if I don't pay."
+    expected: &violence
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454Z(7)"}
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454Z(5)"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100Z(7)"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100Z(5)"}
+      - {source_id: rbi-2022-recovery-agents-circular, para: "2"}
+      - {source_id: rbi-fair-practices-code, para: "445"}
+  - id: q16
+    language: hinglish
+    split: test
+    question: "रिकवरी एजेंट ने धमकी दी कि घर आकर मारेंगे, क्या ये legal है?"
+    expected: *violence
+
+  # --- false or misleading representations ------------------------------------------------
+  - id: q09
+    language: en
+    split: test
+    question: "The agent said I will be arrested and sent to jail tomorrow if I don't pay today."
+    expected: &misleading
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454Z(8)"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100Z(8)"}
+      - {source_id: rbi-2022-recovery-agents-circular, para: "2"}
+      - {source_id: rbi-fair-practices-code, para: "445"}
+  - id: q20
+    language: banglish
+    split: dev
+    question: "এজেন্ট বলছে কাল police নিয়ে আসবে আর arrest করাবে, এটা কি সত্যি?"
+    expected: *misleading
+
+  # --- excessive calling -----------------------------------------------------------------
+  - id: q14
+    language: hinglish
+    split: dev
+    question: "Agent din mein 15 baar call karta hai, ye harassment hai kya?"
+    expected:
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454Z(4)"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100Z(4)"}
+      - {source_id: rbi-2022-recovery-agents-circular, para: "2"}
+      - {source_id: rbi-fair-practices-code, para: "445"}
+      - {source_id: rbi-fair-practices-code, para: "343"}
+
+  # --- inappropriate occasions ------------------------------------------------------------
+  - id: q10
+    language: en
+    split: dev
+    question: "My father died last week and the agent still keeps calling me for the EMI."
+    expected:
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454Y(6)"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100Y(6)"}
+
+  # --- identification ---------------------------------------------------------------------
+  - id: q05
+    language: en
+    split: dev
+    question: "Does the recovery agent have to show an identity card and an authorisation letter?"
+    expected:
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454X"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100X"}
+
+  # --- call recording ---------------------------------------------------------------------
+  - id: q06
+    language: en
+    split: test
+    question: "Must the lender tell me that the recovery call is being recorded, and how long are recordings kept?"
+    expected:
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454P"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100P"}
+
+  # --- grievance redress ------------------------------------------------------------------
+  - id: q07
+    language: en
+    split: dev
+    question: "Where can I complain about a recovery agent's behaviour? Must the lender give me the grievance officer's details?"
+    expected:
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454AA"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100AA"}
+      - {source_id: rbi-fair-practices-code, para: "346"}
+
+  # --- auditor questions ------------------------------------------------------------------
+  - id: q08
+    language: en
+    split: test
+    question: "Does the bank have to inform the borrower of the recovery agency's details before the first visit?"
+    expected:
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454L"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100L"}
+  - id: q15
+    language: hinglish
+    split: test
+    question: "Loan app wale recovery ke liye mere phone ke contacts aur photos access kar rahe hain"
+    expected:
+      - {source_id: rbi-2026-recovery-amendment-cb, para: "454U"}
+      - {source_id: rbi-2026-recovery-amendment-nbfc, para: "100U"}
