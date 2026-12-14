@@ -42,8 +42,13 @@ def test_baseline_wer_end_to_end(tmp_path, monkeypatch):
     assert summary["corpus_wer"] == pytest.approx(1 / 6, abs=1e-4)
     assert summary["english_share_ref"] == pytest.approx(5 / 6, abs=1e-3)
     assert summary["language"] == "auto"
+    # Romanised scores are extra fields; same words in the same script score the same.
+    assert summary["corpus_rwer"] == pytest.approx(1 / 6, abs=1e-4)
+    assert 0 < summary["corpus_rcer"] < 1
+    assert summary["romanizer_version"] == "1"
     per_utt = pd.read_csv(out / summary["per_utterance_file"])
     assert list(per_utt["id"]) == ["a", "b"]
+    assert {"wer", "cer", "rwer", "rcer"} <= set(per_utt.columns)
 
 
 def test_baseline_wer_passes_and_records_decoding(tmp_path, monkeypatch):

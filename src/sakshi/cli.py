@@ -13,6 +13,11 @@ from tqdm import tqdm
 from sakshi.asr import available_backends, get_asr
 from sakshi.config import get_settings
 from sakshi.data import load_manifest, manifest_hash
+from sakshi.eval.translit import (
+    ROMANIZER_VERSION,
+    romanized_corpus_scores,
+    romanized_utterance_scores,
+)
 from sakshi.eval.wer import corpus_scores, english_share, utterance_scores
 
 
@@ -54,6 +59,7 @@ def baseline_wer_main(argv: list[str] | None = None) -> None:
     for row in tqdm(df.itertuples(index=False), total=len(df), desc=asr.name):
         hyp = asr.transcribe(Path(row.audio_path)).text
         s = utterance_scores(row.text, hyp)
+        rs = romanized_utterance_scores(row.text, hyp)
         rows.append(
             {
                 "id": row.id,
@@ -61,12 +67,17 @@ def baseline_wer_main(argv: list[str] | None = None) -> None:
                 "hypothesis": hyp,
                 "wer": round(s.wer, 4),
                 "cer": round(s.cer, 4),
+                # Script-normalised (romanised) scores, ADR-0014.
+                "rwer": round(rs.wer, 4),
+                "rcer": round(rs.cer, 4),
                 "english_share_ref": round(english_share(row.text), 3),
             }
         )
 
     results = pd.DataFrame(rows)
-    corpus = corpus_scores(results["reference"].tolist(), results["hypothesis"].tolist())
+    refs, hyps = results["reference"].tolist(), results["hypothesis"].tolist()
+    corpus = corpus_scores(refs, hyps)
+    roman = romanized_corpus_scores(refs, hyps)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     safe_model = args.model.replace("/", "__")
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -85,6 +96,10 @@ def baseline_wer_main(argv: list[str] | None = None) -> None:
         "n_ref_words": corpus.n_ref_words,
         "corpus_wer": round(corpus.wer, 4),
         "corpus_cer": round(corpus.cer, 4),
+        # Both sides mapped to one script before scoring; lenient, report next to WER/CER.
+        "corpus_rwer": round(roman.wer, 4),
+        "corpus_rcer": round(roman.cer, 4),
+        "romanizer_version": ROMANIZER_VERSION,
         # Word-weighted share of Latin-script words over all references (code-mixing level).
         "english_share_ref": round(english_share(" ".join(results["reference"])), 3),
         "created_utc": stamp,

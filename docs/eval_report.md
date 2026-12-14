@@ -69,3 +69,8 @@ evidence of real-world performance.
   script is counted wrong by WER even when the word is right.
 - The first 100 MUCS utterances come from a single recording, so `--limit 100` numbers are not
   representative; report the full test set before choosing a model to fine-tune.
+- (2026-12-15) Romanised WER/CER (`rwer`, `rcer`; [ADR-0014](adr/0014-romanised-wer-cer.md),
+  proposed) now exist for the script problem above. They have not been computed for the two
+  2026-12-09 runs yet: the per-utterance CSVs weren't on the development machine. Rescore them
+  with `scripts/rescore_romanized.py` and add rows; rWER is lenient by design, so always report
+  it next to plain WER.
