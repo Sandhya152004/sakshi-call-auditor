@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     calling_window_end: time = time(19, 0)
     timezone: str = "Asia/Kolkata"
 
+    # Excessive-calling check. RBI forbids persistent/excessive calling but gives NO number, so
+    # this is a project setting, not an RBI rule. None (default) switches the check off.
+    max_calls_per_day: int | None = None
+
+    # Phrase lexicon for the text rules (threats, abuse, humiliation, third-party contact,
+    # missing identification). Draft: must be reviewed by a Bengali/Hindi speaker.
+    lexicon_path: Path = PROJECT_ROOT / "config" / "lexicon.yaml"
+
 
 def get_settings() -> Settings:
     return Settings()
